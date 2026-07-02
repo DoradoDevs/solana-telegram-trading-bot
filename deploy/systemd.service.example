@@ -1,0 +1,28 @@
+# Example systemd unit for running the bot in production.
+#
+# 1. Copy this file to /etc/systemd/system/soltradebot.service
+# 2. Edit User, WorkingDirectory, and the ExecStart path to match your host.
+# 3. Put your configuration in a .env file inside WorkingDirectory.
+# 4. Enable and start:
+#      sudo systemctl daemon-reload
+#      sudo systemctl enable --now soltradebot
+#      sudo journalctl -u soltradebot -f
+
+[Unit]
+Description=Solana Telegram Trading Bot
+After=network.target
+
+[Service]
+Type=simple
+# Run as a dedicated non-root user, not ubuntu/root.
+User=soltradebot
+WorkingDirectory=/opt/soltradebot
+Environment=PATH=/opt/soltradebot/.venv/bin
+ExecStart=/opt/soltradebot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
